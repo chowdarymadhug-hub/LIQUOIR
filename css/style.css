@@ -240,7 +240,7 @@ a img {
   display: none;
 }
 .hero {
-  min-height: 660px;
+  min-height: 630px;
   height: min(790px, calc(100svh - 80px));
   position: relative;
   background: var(--pine);
@@ -477,6 +477,8 @@ a img {
   margin-bottom: 17px;
 }
 .product-grid {
+  max-width: 1080px;
+  margin-inline: auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
@@ -495,14 +497,14 @@ a img {
   border: 0;
   width: 100%;
   overflow: hidden;
-  aspect-ratio: 4/7.3;
+  height: clamp(255px, 42svh, 350px);
   display: block;
 }
 .product-photo img:not(.photo-action img) {
   height: 100%;
   width: 100%;
   object-fit: cover;
-  object-position: center 46%;
+  object-position: center;
   transition: transform 0.4s;
 }
 .product-photo:hover img:not(.photo-action img) {
@@ -579,12 +581,14 @@ a img {
 .craft {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  width: 100%;
+  margin: 48px auto 0;
   background: var(--pine);
   color: #fff;
 }
 .craft-image {
   position: relative;
-  min-height: 650px;
+  min-height: clamp(500px, 74svh, 710px);
 }
 .craft-image img {
   height: 100%;
@@ -594,30 +598,31 @@ a img {
   object-fit: cover;
 }
 .craft-copy {
-  padding: 78px clamp(30px, 5.8vw, 94px);
-  max-width: 720px;
+  padding: 36px clamp(30px, 5vw, 85px);
+  max-width: 850px;
   align-self: center;
 }
 .craft-copy .label {
   color: var(--mint);
 }
 .craft h2 {
-  font-size: clamp(45px, 5.3vw, 75px);
+  font-size: clamp(43px, 4.5vw, 76px);
 }
 .craft-copy > p:not(.label) {
-  margin: 22px 0 24px;
+  margin: 18px 0 20px;
+  font-size: clamp(15px, 1.15vw, 18px);
   color: #d6e4de;
 }
 .craft-points {
   border-top: 1px solid #4b6b60;
-  margin-bottom: 28px;
+  margin-bottom: 18px;
 }
 .craft-points div {
-  padding: 15px 0;
+  padding: 9px 0;
   border-bottom: 1px solid #4b6b60;
 }
 .craft-points h3 {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 600;
   color: #def4e1;
 }
@@ -881,8 +886,9 @@ a img {
 }
 .guide-item img {
   width: 100%;
-  aspect-ratio: 1/1.7;
-  object-fit: cover;
+  height: clamp(230px, 36svh, 320px);
+  object-fit: contain;
+  background: #091b19;
   margin-bottom: 20px;
 }
 .guide-item h2 {
@@ -1169,7 +1175,7 @@ h3 {
   color: #f3d8c0;
 }
 .product-photo {
-  aspect-ratio: 4/6.5;
+  background: radial-gradient(ellipse at 50% 38%, var(--studio), #06100f 90%);
 }
 .photo-action {
   background: #e3b08c;
@@ -1379,4 +1385,64 @@ h3 {
 .site-header.is-scrolled {
   background: #071b18;
   box-shadow: 0 3px 16px #03121030;
+}
+
+
+/* Keep room for the full bottle, including the hover zoom. */
+.product-photo[data-product="whisky"] { --studio: #733912; }
+.product-photo[data-product="gin"] { --studio: #164026; }
+.product-photo[data-product="vodka"] { --studio: #314c60; }
+.product .product-photo > img:first-child {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: auto;
+  max-width: 96%;
+  height: 89%;
+  object-fit: contain;
+  mask-image: linear-gradient(90deg, transparent, black 16% 84%, transparent),
+              linear-gradient(transparent, black 5% 94%, transparent);
+  mask-composite: intersect;
+}
+
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .editorial-article > img, .guide-item {
+    transition: translate 420ms ease, box-shadow 420ms ease;
+  }
+  .editorial-article > img:hover, .guide-item:hover {
+    translate: 0 -4px;
+    box-shadow: 0 18px 28px -16px #102a2266;
+  }
+}
+
+
+.glass-impact {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.glass-sound-setting {
+  max-width: 1080px;
+  margin: 0 auto 14px;
+  text-align: right;
+  font-size: .8rem;
+}
+.glass-sound-setting label { cursor: pointer; }
+.glass-sound-setting input { accent-color: #b87345; }
+
+
+.navigation a[aria-current="page"]::after { transform: scaleX(1); }
+.interior-page > section:first-child { padding-top: 50px; }
+.interior-page h1 { font-size: clamp(40px, 5.1vw, 70px); line-height: 1.05; }
+.interior-page > .contact-info:first-child { min-height: 320px; align-items: center; }
+@media (min-width: 1101px) {
+  .navigation { gap: clamp(27px, 2.15vw, 42px); }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .navigation { gap: 20px; }
 }

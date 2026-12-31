@@ -105,6 +105,11 @@ filters.forEach((button) =>
   ),
 );
 search?.addEventListener("input", applyFilters);
+const initialCategory = new URLSearchParams(location.search).get("category");
+if (search && expressionCategoryExists(initialCategory)) selectCategory(initialCategory);
+function expressionCategoryExists(category) {
+  return filters.some((filter) => filter.dataset.category === category);
+}
 document.querySelector("#reset-filters")?.addEventListener("click", () => {
   search.value = "";
   selectCategory("all");
@@ -165,7 +170,13 @@ function switchProduct(direction) {
 document
   .querySelectorAll("[data-product]")
   .forEach((button) =>
-    button.addEventListener("click", () => showProduct(button.dataset.product)),
+    button.addEventListener("click", (event) => {
+      if (button.matches(".product-photo") && !reducedMotion.matches && event.detail > 0) {
+        shatterGlass(button, event, () => showProduct(button.dataset.product));
+      } else {
+        showProduct(button.dataset.product);
+      }
+    }),
   );
 productDialog
   ?.querySelector(".dialog-close")
@@ -301,16 +312,9 @@ const scalePresets = Object.freeze({
 const hero = document.querySelector(".hero");
 const story = document.querySelector(".scale-story");
 const storyStage = story?.querySelector(".scale-story-stage");
-const navLinks = [...document.querySelectorAll("#navigation a")];
-const navSections = navLinks
-  .map((link) => ({
-    link,
-    section: document.getElementById(link.hash.slice(1)),
-  }))
-  .filter((entry) => entry.section);
 const scaleTargets = new Map();
 const activeScaleTargets = new Set();
-const pinnedStory = window.matchMedia("(min-width: 901px)");
+
 function clamp(value, low = 0, high = 1) {
   return Math.min(high, Math.max(low, value));
 }
@@ -346,23 +350,11 @@ registerScaleTargets(".journal-image-frame", [
 ]);
 
 let framePending = false;
-let activeSection = "";
+
 let scaleObserver;
 function updateScrollFrame() {
   framePending = false;
   siteHeader?.classList.toggle("is-scrolled", scrollY > 16);
-  let active = "#top";
-  navSections.forEach(({ link, section }) => {
-    if (section.getBoundingClientRect().top <= 125) active = link.hash;
-  });
-  if (active !== activeSection) {
-    activeSection = active;
-    navLinks.forEach((link) => {
-      if (link.hash === active) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
-  }
-
   if (reducedMotion.matches) return;
   const desktop = desktopMotion.matches;
   const viewport = innerHeight;
@@ -417,19 +409,15 @@ function updateScrollFrame() {
 
   if (story && storyStage) {
     const bounds = story.getBoundingClientRect();
-    const stageHeight = storyStage.clientHeight;
-    const isPinned = pinnedStory.matches;
-    const progress = isPinned
-      ? clamp((80 - bounds.top) / Math.max(1, bounds.height - stageHeight))
-      : clamp((viewport - bounds.top) / (viewport + bounds.height));
+    const progress = clamp((viewport - bounds.top) / (viewport + bounds.height));
     const eased = smoothStep(progress);
     const inView = bounds.bottom > 0 && bounds.top < viewport;
     story.classList.toggle("scale-active", inView);
     writes.push([
       story,
       {
-        "--story-scale": mix(1.03, isPinned ? 1.28 : 1.1, eased).toFixed(4),
-        "--story-copy-scale": mix(isPinned ? 0.92 : 0.98, 1, eased).toFixed(3),
+        "--story-scale": mix(1.03, 1.1, eased).toFixed(4),
+        "--story-copy-scale": mix(0.98, 1, eased).toFixed(3),
         "--story-progress": progress.toFixed(4),
       },
     ]);
@@ -481,7 +469,7 @@ function stopScaleObserver() {
 window.addEventListener("scroll", requestScrollFrame, { passive: true });
 window.addEventListener("resize", requestScrollFrame, { passive: true });
 desktopMotion.addEventListener("change", requestScrollFrame);
-pinnedStory.addEventListener("change", requestScrollFrame);
+
 reducedMotion.addEventListener("change", () => {
   if (reducedMotion.matches) stopScaleObserver();
   else startScaleObserver();
@@ -560,3 +548,111 @@ if ("IntersectionObserver" in window && !reducedMotion.matches) {
     framed.forEach((element) => element.classList.add("frame-visible"));
   });
 }
+
+// Light follows the pointer independently of scroll and entrance transforms.
+document.querySelectorAll(".hero, .product-photo").forEach((surface) => {
+  const isScene = surface === hero;
+  let frame;
+  function resetLight() {
+    cancelAnimationFrame(frame);
+    for (const key of ["--depth-x", "--depth-y", "--light-x", "--light-y"]) {
+      surface.style.removeProperty(key);
+    }
+  }
+  surface.addEventListener("pointermove", (event) => {
+    if (!desktopMotion.matches || reducedMotion.matches || event.pointerType === "touch") return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const rect = surface.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      if (isScene) {
+        surface.style.setProperty("--depth-x", (x - .5) * 16 + "px");
+        surface.style.setProperty("--depth-y", (y - .5) * 8 + "px");
+      } else {
+        surface.style.setProperty("--light-x", 18 + x * 64 + "%");
+        surface.style.setProperty("--light-y", 12 + y * 72 + "%");
+      }
+    });
+  });
+  surface.addEventListener("pointerleave", resetLight);
+  surface.addEventListener("pointercancel", resetLight);
+  reducedMotion.addEventListener("change", resetLight);
+});
+
+
+// Simulate a fractured glass pane with radial cracks and ballistic fragments.
+function shatterGlass(surface, event, complete) {
+  if (surface.querySelector(".glass-impact")) return;
+  const bounds = surface.getBoundingClientRect();
+  const x = event.clientX - bounds.left;
+  const y = event.clientY - bounds.top;
+  const canvas = document.createElement("canvas");
+  canvas.className = "glass-impact";
+  canvas.setAttribute("aria-hidden", "true");
+  const ratio = Math.min(devicePixelRatio, 2);
+  canvas.width = bounds.width * ratio;
+  canvas.height = bounds.height * ratio;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) { complete(); return; }
+  ctx.scale(ratio, ratio);
+  surface.append(canvas);
+  if (document.querySelector("#glass-sound")?.checked) {
+    const impact = new Audio("assets/audio/glass-impact.wav");
+    impact.volume = 0.22;
+    impact.play().catch(() => {});
+  }
+  const rays = Array.from({ length: 12 }, (_, i) => {
+    const angle = i * Math.PI / 6 + Math.random() * .32;
+    return { angle, length: 65 + Math.random() * 160 };
+  });
+  const shards = Array.from({ length: 42 }, () => {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 45 + Math.random() * 185;
+    return {
+      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 55,
+      size: 3 + Math.random() * 19, spin: (Math.random() - .5) * 12,
+      tint: Math.random()
+    };
+  });
+  const start = performance.now();
+  function draw(now) {
+    const t = (now - start) / 1000;
+    ctx.clearRect(0, 0, bounds.width, bounds.height);
+    const opacity = Math.max(0, 1 - t / .62);
+    if (t < .62) {
+      ctx.strokeStyle = "rgba(220,245,240," + opacity * .8 + ")";
+      ctx.lineWidth = .8;
+      rays.forEach(({angle, length}) => {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(angle) * length * .45, y + Math.sin(angle) * length * .45);
+        ctx.lineTo(x + Math.cos(angle + .12) * length, y + Math.sin(angle + .12) * length);
+        ctx.stroke();
+      });
+      shards.forEach(({vx, vy, size, spin, tint}) => {
+        ctx.save();
+        ctx.translate(x + vx * t, y + vy * t + 260 * t * t);
+        ctx.rotate(spin * t);
+        ctx.beginPath();
+        ctx.moveTo(-size * .6, -size * .3);
+        ctx.lineTo(size * .8, -size * .5);
+        ctx.lineTo(size * .2, size);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(180,225,221," + opacity * (.12 + tint * .35) + ")";
+        ctx.strokeStyle = "rgba(238,255,250," + opacity * .85 + ")";
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+      requestAnimationFrame(draw);
+    } else {
+      canvas.remove();
+      complete();
+    }
+  }
+  requestAnimationFrame(draw);
+}
+
+
+

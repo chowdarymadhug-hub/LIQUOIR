@@ -5,6 +5,7 @@
   --motion-enter: 850ms;
 }
 .hero-stage {
+  container-type: size;
   position: absolute;
   inset: 0;
   z-index: -2;
@@ -30,8 +31,8 @@
 }
 .hero-product-layer {
   position: absolute;
-  width: min(79vw, 1420px);
-  right: -11vw;
+  width: min(76vw, 155cqh, 1360px);
+  right: -8vw;
   bottom: 7%;
   z-index: 2;
   transform: translate3d(0, var(--product-drift, 0px), 0)
@@ -904,7 +905,7 @@ body:has(dialog[open]) {
   inset: 0;
   pointer-events: none;
   background: radial-gradient(
-    ellipse at 55% 35%,
+    ellipse at var(--light-x, 55%) var(--light-y, 35%),
     rgba(232, 162, 109, 0.2),
     transparent 64%
   );
@@ -957,6 +958,8 @@ body:has(dialog[open]) {
 
 /* One carefully bounded sticky editorial scene, with no wheel-event interception. */
 .scale-story {
+  width: 100%;
+  margin: 0 auto 48px;
   position: relative;
   background: #0a1c18;
   color: #fffdf7;
@@ -965,7 +968,7 @@ body:has(dialog[open]) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: min(640px, 75svh);
+  min-height: clamp(490px, 76svh, 730px);
   display: flex;
   align-items: center;
   background: #0a1c18;
@@ -992,14 +995,14 @@ body:has(dialog[open]) {
 .scale-story-content {
   position: relative;
   z-index: 1;
-  padding-block: 70px;
+  padding-block: 55px;
 }
 .scale-story-content .label {
   color: var(--mint);
 }
 .scale-story-content h2 {
-  max-width: 820px;
-  font-size: clamp(48px, 7.6vw, 108px);
+  max-width: 900px;
+  font-size: clamp(48px, 6.1vw, 96px);
   line-height: 0.95;
   transform: scale(var(--story-copy-scale, 1));
   transform-origin: left center;
@@ -1010,8 +1013,8 @@ body:has(dialog[open]) {
 .scale-story-content > p:not(.label) {
   max-width: 445px;
   color: #ecdcd0;
-  margin: 23px 0 27px;
-  font-size: 18px;
+  margin: 16px 0 20px;
+  font-size: 16px;
 }
 .scale-story-progress {
   position: absolute;
@@ -1030,17 +1033,7 @@ body:has(dialog[open]) {
   transform: scaleX(var(--story-progress, 0));
   transform-origin: left;
 }
-@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
-  .scale-story {
-    height: 155svh;
-  }
-  .scale-story-stage {
-    position: sticky;
-    top: 80px;
-    height: calc(100svh - 80px);
-    min-height: 0;
-  }
-}
+
 .scale-story.scale-active .scale-story-image,
 .scale-story.scale-active h2 {
   will-change: transform;
@@ -1077,13 +1070,13 @@ body:has(dialog[open]) {
     height: 200px;
   }
   .scale-story-stage {
-    min-height: 520px;
+    min-height: 390px;
   }
   .scale-story-shade {
     background: linear-gradient(90deg, #071b18ed, #071b1895 60%, #071b1835);
   }
   .scale-story-content h2 {
-    font-size: clamp(45px, 8vw, 70px);
+    font-size: clamp(36px, 6vw, 54px);
   }
 }
 @media (max-width: 520px) {
@@ -1116,7 +1109,7 @@ body:has(dialog[open]) {
     height: 250px;
   }
   .scale-story-stage {
-    min-height: 510px;
+    min-height: 365px;
     align-items: flex-end;
   }
   .scale-story-image {
@@ -1134,7 +1127,7 @@ body:has(dialog[open]) {
     padding-block: 36px 48px;
   }
   .scale-story-content h2 {
-    font-size: 50px;
+    font-size: 38px;
   }
   .scale-story-content > p:not(.label) {
     font-size: 16px;
@@ -1172,7 +1165,7 @@ body:has(dialog[open]) {
   .scale-story-stage {
     position: relative;
     top: auto;
-    min-height: 520px;
+    min-height: 390px;
     height: auto;
   }
   .scale-story-progress {
@@ -1219,4 +1212,65 @@ body:has(dialog[open]) {
     background: linear-gradient(90deg, transparent, #26a56a69, transparent);
   }
 }
+
+
+
+/* Ground the foreground in the water and keep the cap below the frame. */
+.hero-product-layer {
+  mask-image: linear-gradient(black 88%, transparent 100%);
+}
+@media (min-width: 901px) {
+  .hero-product-layer {
+    width: min(74vw, 149cqh, 1360px);
+    right: max(-8vw, -135px);
+    bottom: 5%;
+  }
+  .hero h1 { font-size: min(6.35vw, 96px); }
+  .hero .hero-shade {
+    background: linear-gradient(90deg, #071b19fa, #071b19bc 40%, transparent 69%);
+  }
+}
+@media (max-width: 900px) {
+  .hero {
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    align-items: flex-start;
+    --scene-width: min(132vw, 760px);
+  }
+  .hero .hero-content {
+    padding-block: calc(var(--scene-width) * .5628 + 35px) 94px;
+  }
+  .hero .hero-product-layer {
+    top: 31px;
+    bottom: auto;
+    width: var(--scene-width);
+    right: calc(50% - var(--scene-width) * .5);
+    mask-image: linear-gradient(black 84%, transparent 100%);
+  }
+  .hero .hero-copy { max-width: 100%; }
+  .hero h1 { font-size: min(11.3vw, 72px); }
+  .hero .hero-shade { background: none; }
+  .hero .hero-backdrop {
+    inset: 0;
+    background: radial-gradient(ellipse at 60% 20%, #154335, #081a19 55%);
+  }
+  .hero-stage .hero-photo {
+    display: block;
+    height: calc(var(--scene-width) * .5628);
+    mask-image: linear-gradient(black 60%, transparent);
+    opacity: .55;
+  }
+  .hero-trace { display: none; }
+}
+@media (min-width: 901px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-product, .hero-backdrop, .hero-light {
+    transition: translate 650ms ease-out;
+  }
+  .hero-product { translate: var(--depth-x, 0px) var(--depth-y, 0px); }
+  .hero-backdrop { translate: calc(-.6 * var(--depth-x, 0px)) 0; }
+  .hero-light { translate: calc(7 * var(--depth-x, 0px)) calc(5 * var(--depth-y, 0px)); }
+}
+
+
 
