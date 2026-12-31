@@ -1271,6 +1271,7 @@ body:has(dialog[open]) {
   .hero-backdrop { translate: calc(-.6 * var(--depth-x, 0px)) 0; }
   .hero-light { translate: calc(7 * var(--depth-x, 0px)) calc(5 * var(--depth-y, 0px)); }
 }
-
-
-
+/* Give adjacent full-width editorial sections a clear visual pause. */
+.craft + .scale-story {
+  margin-top: clamp(28px, 4vw, 64px);
+}
