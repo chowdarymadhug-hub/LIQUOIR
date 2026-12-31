@@ -1,0 +1,613 @@
+/* LIQUOIR framing system — visual accents remain separate from image transforms. */
+:root {
+  --border-copper: #b87345;
+  --border-champagne: #d9bd91;
+  --border-green: #52695d;
+  --border-ivory: rgba(245, 241, 232, 0.18);
+  --border-dark: #102a22;
+  --border-gradient: linear-gradient(
+    110deg,
+    var(--border-copper),
+    var(--border-champagne),
+    #9c6e50
+  );
+  --line-duration: 1050ms;
+  --line-ease: cubic-bezier(0.23, 0.7, 0.2, 1);
+}
+.hero-frame {
+  position: absolute;
+  inset: clamp(11px, 1.8vw, 26px);
+  width: calc(100% - 2 * clamp(11px, 1.8vw, 26px));
+  height: calc(100% - 2 * clamp(11px, 1.8vw, 26px));
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+  fill: none;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.hero-frame rect,
+.hero-frame path {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: line-draw 1350ms var(--line-ease) 180ms both;
+}
+.hero-frame-outline {
+  stroke: var(--border-ivory);
+  stroke-width: 1;
+}
+.hero-frame-line {
+  stroke: var(--border-copper);
+  stroke-width: 1;
+  opacity: 0.72;
+}
+.hero-frame .hero-frame-horizontal {
+  animation-delay: 310ms;
+}
+.hero-frame .hero-frame-vertical {
+  animation-delay: 510ms;
+}
+.hero-frame-corner {
+  stroke: var(--border-champagne);
+  stroke-width: 1.4;
+  opacity: 0.86;
+}
+.hero-frame .hero-frame-corner-one {
+  animation-delay: 430ms;
+}
+.hero-frame .hero-frame-corner-two {
+  animation-delay: 580ms;
+}
+.hero-frame .hero-frame-corner-three {
+  animation-delay: 740ms;
+}
+.hero-frame .hero-frame-corner-four {
+  animation-delay: 890ms;
+}
+.hero-content,
+.hero-bottom {
+  position: relative;
+  z-index: 1;
+}
+.hero-bottom {
+  position: absolute;
+  border-color: var(--border-ivory);
+}
+.hero-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hero-label::before {
+  content: "";
+  width: 37px;
+  height: 1px;
+  background: var(--border-copper);
+  transform-origin: left;
+  animation: horizontal-draw 750ms var(--line-ease) 150ms both;
+}
+@keyframes line-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0.1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes horizontal-draw {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+@keyframes vertical-draw {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Section boundaries have a fine copper rule, selectively paired with a second line and a diamond. */
+.introduction,
+.category-section,
+.collection,
+.values-section,
+.journal,
+.contact-info,
+.cta {
+  position: relative;
+}
+.category-section::before,
+.values-section::before,
+.journal::before,
+.contact-info::before {
+  content: "";
+  position: absolute;
+  height: 1px;
+  left: 0;
+  right: 0;
+  top: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--border-copper) 20%,
+    var(--border-champagne) 50%,
+    var(--border-copper) 80%,
+    transparent
+  );
+  transform: scaleX(1);
+  transform-origin: center;
+  opacity: 0.65;
+  transition:
+    transform var(--line-duration) var(--line-ease),
+    opacity 700ms;
+}
+.collection::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--space) auto;
+  height: 5px;
+  border-block: 1px solid var(--border-copper);
+  opacity: 0.65;
+  transform: scaleX(1);
+  transform-origin: left;
+  transition:
+    transform var(--line-duration) var(--line-ease),
+    opacity 700ms;
+}
+.collection::after,
+.values-section::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translateX(-50%) rotate(45deg) scale(1);
+  background: var(--border-champagne);
+  border: 1px solid var(--border-copper);
+  transition: transform 600ms var(--line-ease) 200ms;
+}
+:is(
+    .category-section,
+    .collection,
+    .values-section,
+    .journal,
+    .contact-info
+  ).frame-pending:not(.frame-visible)::before {
+  transform: scaleX(0);
+  opacity: 0;
+}
+.collection.frame-pending:not(.frame-visible)::after,
+.values-section.frame-pending:not(.frame-visible)::after {
+  transform: translateX(-50%) rotate(45deg) scale(0);
+}
+.section-heading::after,
+.intro-title::after {
+  width: clamp(42px, 7vw, 110px);
+  background: var(--border-gradient);
+}
+.section-heading.motion-pending:not(.is-visible)::after,
+.intro-title.motion-pending:not(.is-visible)::after {
+  transform: scaleX(0);
+}
+.values-list > div {
+  border-color: #b8734545;
+}
+.values-list dt {
+  position: relative;
+  padding-left: 14px;
+}
+.values-list dt::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  bottom: 0.15em;
+  width: 1px;
+  background: var(--border-copper);
+  transform: scaleY(1);
+  transform-origin: top;
+  transition: transform 850ms var(--line-ease);
+}
+.values-list.motion-pending:not(.is-visible) dt::before {
+  transform: scaleY(0);
+}
+.values-list.motion-pending.is-visible dt::before {
+  transform: scaleY(1);
+}
+.values-list > div:nth-child(2) dt::before {
+  transition-delay: 80ms;
+}
+.values-list > div:nth-child(3) dt::before {
+  transition-delay: 160ms;
+}
+.values-list > div:nth-child(4) dt::before {
+  transition-delay: 240ms;
+}
+
+/* Four thin edges draw along the card; the muted structural border never changes geometry. */
+.product {
+  border-color: var(--border-green);
+}
+.product::before,
+.product::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transform: none;
+  background-repeat: no-repeat;
+  background-color: transparent;
+  transition:
+    background-size 480ms var(--line-ease),
+    opacity 240ms ease;
+}
+.product::before {
+  height: auto;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  background-image:
+    var(--border-gradient),
+    linear-gradient(var(--border-copper), var(--border-champagne));
+  background-position:
+    left top,
+    left top;
+  background-size:
+    0 1px,
+    1px 0;
+}
+.product::after {
+  background-image:
+    var(--border-gradient),
+    linear-gradient(var(--border-champagne), var(--border-copper));
+  background-position:
+    right bottom,
+    right bottom;
+  background-size:
+    0 1px,
+    1px 0;
+  transition-delay: 90ms;
+}
+.product:hover,
+.product:focus-within {
+  border-color: #b8734599;
+}
+.product:hover::before,
+.product:focus-within::before,
+.product:hover::after,
+.product:focus-within::after {
+  opacity: 1;
+  transform: none;
+  background-size:
+    100% 1px,
+    1px 100%;
+}
+.product-content h3 {
+  position: relative;
+  padding-bottom: 8px;
+}
+.product-content h3::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 45px;
+  height: 1px;
+  background: var(--border-gradient);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 410ms var(--line-ease);
+}
+.product:hover h3::after,
+.product:focus-within h3::after {
+  transform: scaleX(1);
+}
+.product-photo .photo-action {
+  border: 1px solid #b8734588;
+}
+.product-photo .photo-action:hover {
+  border-color: var(--border-champagne);
+}
+.product-spec {
+  border-color: var(--border-ivory);
+}
+
+/* Keep framing layers outside the scaled image so their strokes remain crisp. */
+.category-tile,
+.journal-image-frame,
+.craft-image,
+.dialog-image-frame {
+  position: relative;
+}
+.category-tile::after,
+.journal-image-frame::after,
+.craft-image::after,
+.scale-story-stage::after,
+.dialog-image-frame::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(var(--border-champagne), var(--border-champagne)) left top /
+      26px 1px no-repeat,
+    linear-gradient(var(--border-champagne), var(--border-champagne)) left top /
+      1px 26px no-repeat,
+    linear-gradient(var(--border-copper), var(--border-copper)) right bottom /
+      26px 1px no-repeat,
+    linear-gradient(var(--border-copper), var(--border-copper)) right bottom /
+      1px 26px no-repeat;
+  opacity: 0.88;
+  transition:
+    background-size 900ms var(--line-ease),
+    opacity 600ms;
+}
+.journal-image-frame::before,
+.craft-image::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--border-ivory);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.9;
+  transition: opacity 600ms;
+}
+.craft-image::before {
+  inset: 18px;
+}
+.craft-image::after {
+  inset: 24px;
+}
+.scale-story-stage::after {
+  inset: clamp(15px, 3vw, 44px);
+}
+.dialog-image-frame::after {
+  inset: 14px;
+}
+.category-tile.frame-pending:not(.frame-visible)::after,
+.journal-image-frame.frame-pending:not(.frame-visible)::after,
+.craft-image.frame-pending:not(.frame-visible)::after,
+.scale-story-stage.frame-pending:not(.frame-visible)::after {
+  background-size:
+    0 1px,
+    1px 0,
+    0 1px,
+    1px 0;
+  opacity: 0;
+}
+.journal-image-frame.frame-pending:not(.frame-visible)::before,
+.craft-image.frame-pending:not(.frame-visible)::before {
+  opacity: 0;
+}
+.category-tile:hover::after,
+.journal-card > a:hover .journal-image-frame::after,
+.category-tile:focus-visible::after {
+  background-size:
+    42px 1px,
+    1px 42px,
+    42px 1px,
+    1px 42px;
+  opacity: 1;
+}
+
+/* Copper navigation marks and refined primary/secondary controls. */
+.navigation a::after {
+  height: 1px;
+  background: var(--border-copper);
+  transition: transform 330ms var(--line-ease);
+}
+.navigation a[aria-current="location"]::after {
+  background: var(--border-champagne);
+  transform: scaleX(1);
+}
+.header-action {
+  border-color: var(--border-copper);
+}
+.header-action:hover {
+  border-color: var(--border-champagne);
+}
+.button {
+  position: relative;
+  isolation: isolate;
+  min-height: 48px;
+}
+.button::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid transparent;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    border-color 280ms,
+    opacity 280ms;
+}
+.button-bright {
+  border-color: var(--border-copper);
+  background: #e4b18d;
+  color: var(--border-dark);
+}
+.button-outline {
+  border-color: var(--border-copper);
+}
+.button-bright:hover::after {
+  border-color: #102a225c;
+  opacity: 1;
+}
+.button-outline:hover::after {
+  border-color: var(--border-copper);
+  opacity: 1;
+}
+.button-outline:hover {
+  border-color: var(--border-champagne);
+}
+.button:focus-visible,
+.header-action:focus-visible,
+.filter:focus-visible {
+  outline: 2px solid var(--border-champagne);
+  outline-offset: 4px;
+}
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.55;
+  transform: none;
+  cursor: default;
+}
+.inline-link {
+  border-color: #b8734566;
+}
+.inline-link:hover {
+  border-color: var(--border-copper);
+}
+.filter.is-active {
+  border-color: var(--border-copper);
+}
+.cta-inner {
+  position: relative;
+  padding-block: 12px;
+}
+.cta-inner::before,
+.cta-inner::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: -14px 0;
+  -webkit-mask: none;
+  background: linear-gradient(
+      90deg,
+      var(--border-copper),
+      var(--border-champagne) 50%,
+      transparent
+    )
+    left top / 75px 1px no-repeat;
+  opacity: 0.75;
+  transition:
+    background-size var(--line-duration) var(--line-ease),
+    opacity 700ms;
+}
+.cta-inner::after {
+  background: linear-gradient(
+      90deg,
+      transparent,
+      var(--border-champagne),
+      var(--border-copper)
+    )
+    right bottom / 75px 1px no-repeat;
+}
+.cta-inner.frame-pending:not(.frame-visible)::before,
+.cta-inner.frame-pending:not(.frame-visible)::after {
+  background-size: 0 1px;
+  opacity: 0;
+}
+.footer-bottom {
+  border-color: var(--border-copper);
+}
+@media (max-width: 520px) {
+  .hero-frame {
+    inset: 10px;
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
+  }
+  .hero-frame-outline {
+    opacity: 0.55;
+  }
+  .hero-frame-corner {
+    stroke-width: 1;
+  }
+  .hero-label::before {
+    width: 22px;
+  }
+  .category-tile::after,
+  .journal-image-frame::after,
+  .craft-image::after {
+    inset: 10px;
+  }
+  .craft-image::before {
+    inset: 5px;
+  }
+  .scale-story-stage::after {
+    inset: 11px;
+  }
+  .hero-bottom {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-frame rect,
+  .hero-frame path,
+  .hero-label::before {
+    animation: none !important;
+    stroke-dashoffset: 0;
+    transform: none !important;
+    opacity: 1;
+  }
+  .frame-pending:not(.frame-visible)::before,
+  .frame-pending:not(.frame-visible)::after {
+    transition: none !important;
+    opacity: 1;
+    transform: none !important;
+  }
+  .category-tile.frame-pending:not(.frame-visible)::after,
+  .journal-image-frame.frame-pending:not(.frame-visible)::after,
+  .craft-image.frame-pending:not(.frame-visible)::after,
+  .scale-story-stage.frame-pending:not(.frame-visible)::after {
+    background-size:
+      26px 1px,
+      1px 26px,
+      26px 1px,
+      1px 26px;
+  }
+  .product::before,
+  .product::after,
+  .product-content h3::after,
+  .button::after,
+  .navigation a::after {
+    transition: none !important;
+  }
+}
+.hero-frame {
+  bottom: 78px;
+  height: calc(100% - 78px - clamp(11px, 1.8vw, 26px));
+}
+@keyframes line-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0.1;
+  }
+  99% {
+    stroke-dashoffset: 0;
+    stroke-dasharray: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    stroke-dasharray: none;
+  }
+}
+@media (max-width: 520px) {
+  .hero-frame {
+    bottom: 66px;
+    height: calc(100% - 76px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-frame rect,
+  .hero-frame path {
+    stroke-dasharray: none;
+  }
+}
